@@ -87,7 +87,7 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-s
 </footer>
 <script>
 /* Dirección del Worker de Cloudflare (lectura con Gemini fuera de Claude). Ej.: 'https://mue-lector.TU-SUBDOMINIO.workers.dev' */
-const WORKER_URL='https://mue-lector.infanteeric03.workers.dev/';
+const WORKER_URL='https://mue-lector.urg-test.workers.dev/';
 const LET=['A','B','C','D'],CN=['Caso 1','Caso 2','Caso 3','Reserva'],MODELS=['A','B','C'];
 const blank=()=>[0,1,2,3].map(()=>Array(15).fill('-'));
 const fresh=()=>({step:0,model:null,sheets:{A:{ans:blank()},B:{ans:blank()},C:{ans:blank()}},keys:{A:{key:blank(),anul:''},B:{key:blank(),anul:''},C:{key:blank(),anul:''}}});
