@@ -1,10 +1,19 @@
 {
-  "estado": "provisional",
-  "fecha": "",
-  "aviso": "",
-  "modelos": {
-    "A": { "respuestas": "", "anuladas": "" },
-    "B": { "respuestas": "", "anuladas": "" },
-    "C": { "respuestas": "", "anuladas": "" }
+ "estado": "provisional",
+ "fecha": "14-12-2026",
+ "aviso": "Plantilla provisional publicada por el Ministerio de Sanidad. Puede cambiar tras las impugnaciones.",
+ "modelos": {
+  "A": {
+   "respuestas": "BCDABDBACBADBCACBDDABACDBDCDDABDADBCACADDBACDCDBCABDABCADBCA",
+   "anuladas": ""
+  },
+  "B": {
+   "respuestas": "CBDDABACDBDCDDABCDABDBACBADBCABDADBCACADDBACDCDBCABDABCADBCA",
+   "anuladas": ""
+  },
+  "C": {
+   "respuestas": "BDADBCACADDBACDCBDDABACDBDCDDABCDABDBACBADBCACDBCABDABCADBCA",
+   "anuladas": ""
   }
+ }
 }

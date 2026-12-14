@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Al cambiar index.html, sube también este archivo con un número de VERSION nuevo.
-const VERSION = 'mue-v3';
+const VERSION = 'mue-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png', './claves.json'];
 
 self.addEventListener('install', (e) => {
