@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corrector MUE">
 <title>Corrector examen MUE 2026</title>
-<meta name="claude:search" content="Aplicación para corregir la hoja de respuestas del examen de acceso extraordinario a Medicina de Urgencias y Emergencias (12 dic 2026). Se elige el modelo A, B o C, se sube la foto del resguardo, se leen las casillas marcadas, se revisan y se comparan con la clave oficial para estimar la nota y si se es apto. Parecido a un corrector de test tipo MIR.">
+<meta name="claude:search" content="Aplicación para corregir la hoja de respuestas del examen de acceso extraordinario a Medicina de Urgencias y Emergencias (12 dic 2026). Se elige el modelo A, B o C, se sube la foto del resguardo, se leen las casillas marcadas, se revisan y se comparan con las respuestas del Ministerio para estimar la nota y si se es apto. Parecido a un corrector de test tipo MIR.">
 <style>
 :root{--bg:#f6f7f5;--card:#fff;--ink:#17201e;--mut:#5d6b67;--line:#dfe5e2;--acc:#0e6b66;--acc2:#e3f1ef;--ok:#17794a;--okbg:#e2f4ea;--bad:#b3261e;--badbg:#fbe7e5;--warn:#9a6200;--warnbg:#fff1d6}
 @media(prefers-color-scheme:dark){:root{--bg:#121716;--card:#1b2220;--ink:#e8eeec;--mut:#9aa9a4;--line:#2c3734;--acc:#4fc0b8;--acc2:#1d3532;--ok:#5fd394;--okbg:#17332a;--bad:#ff8a80;--badbg:#3a1f1d;--warn:#f2bf62;--warnbg:#3a2e14}}
@@ -27,7 +27,7 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--mut);font-size:13px;margin-top:2px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--line)}
 nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-nav button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;padding:8px 2px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;padding:8px 0;white-space:nowrap;letter-spacing:-.01em;font:600 12px inherit;font-family:inherit;cursor:pointer}
 nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 main{max-width:720px;margin:0 auto;padding:14px 12px 80px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -110,17 +110,17 @@ const show=v=>v==='-'?'·':v==='*'?'2×':v;
 const count=a=>{let r={ans:0,blank:0,dbl:0,unk:0};a.forEach(b=>b.forEach(v=>{if(LET.includes(v))r.ans++;else if(v==='-')r.blank++;else if(v==='*')r.dbl++;else r.unk++}));return r};
 const keyCount=k=>k.flat().filter(v=>LET.includes(v)).length;
 
-function nav(){const L=['1 Hoja','2 Revisar','3 Clave','4 Nota'];$('#nav').innerHTML=L.map((t,i)=>`<button data-act="step" data-i="${i}" class="${S.step===i?'on':''}">${t}</button>`).join('')}
+function nav(){const L=['1 Hoja','2 Revisar','3 Ministerio','4 Nota'];$('#nav').innerHTML=L.map((t,i)=>`<button data-act="step" data-i="${i}" class="${S.step===i?'on':''}">${t}</button>`).join('')}
 function grid(rows,kind){return rows.map((r,c)=>`<div class="card" style="padding:12px"><h3>${CN[c]} <span class="mut">(${c*15+1}-${c*15+15}${c===3?', solo sustituye anuladas':''})</span></h3><div class="g">${r.map((v,q)=>`<button class="cell v-${v==='-'?'-b':v}" ${kind==='off'?'disabled':`data-act="cyc" data-k="${kind}"`} data-c="${c}" data-q="${q}"><i>${c*15+q+1}</i><b>${show(v)}</b></button>`).join('')}</div></div>`).join('')}
 
 function viewSheet(){
  const m=S.model,has=m&&photos[m];
- return `<div class="card"><h2>1. Elige el modelo de examen</h2><div class="models">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}">${x}<small>${count(S.sheets[x].ans).ans?'hoja cargada':'sin hoja'}</small>${keyCount(S.keys[x].key)?'<span class="dot">clave ✓</span>':''}</button>`).join('')}</div></div>
+ return `<div class="card"><h2>1. Elige el modelo de examen</h2><div class="models">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}">${x}<small>${count(S.sheets[x].ans).ans?'hoja cargada':'sin hoja'}</small>${keyCount(S.keys[x].key)?'<span class="dot">Ministerio ✓</span>':''}</button>`).join('')}</div></div>
  <div class="card"><h2>2. Foto del resguardo</h2><div class="msg warn"><b>Antes de hacer la foto</b><br>• Que no salga información personal: encuadra solo las casillas o tapa nombre, DNI y firma.<br>• Imagen nítida y bien iluminada, sin sombras ni reflejos, con la hoja plana.<br>• Centrada en la casilla del modelo de examen y en los cuatro bloques de respuestas, completos.</div>
  <label class="btn full" style="${m?'':'opacity:.45;pointer-events:none'}">📷 Hacer o subir foto<input id="file" type="file" accept="image/*" hidden></label>
  ${has?`<img class="thumb" src="${photos[m].url}" alt="Resguardo">`:''}
  <div class="row" style="margin-top:10px"><button class="btn full" data-act="read" ${(!has||busy)?'disabled':''}>${busy?'Leyendo casillas…':'Leer casillas'}</button></div>
- ${msg.read?`<div class="msg ${msg.read[0]}">${esc(msg.read[1])}</div>`:''}${OFF&&m&&OFF[m]?`<p class="mut">✓ La clave oficial del modelo ${m} ya está cargada: solo necesitas tu hoja.</p>`:''}
+ ${msg.read?`<div class="msg ${msg.read[0]}">${esc(msg.read[1])}</div>`:''}${OFF&&m&&OFF[m]?`<p class="mut">✓ Las respuestas del Ministerio del modelo ${m} ya están cargadas: solo necesitas tu hoja.</p>`:''}
  <p class="mut" style="margin-top:12px">¿Sin foto o falla la lectura? <a href="#" data-act="manual">Introducir respuestas a mano</a>.</p></div>`}
 
 function viewReview(){
@@ -137,24 +137,25 @@ function viewReview(){
  ${msg.exp?`<div class="msg ${msg.exp[0]}">${esc(msg.exp[1])}</div>`:''}
  ${msg.code?`<p class="mut">Copia este código para guardarlo o pegarlo en otro dispositivo:</p><textarea readonly id="codeout" style="min-height:60px">${esc(msg.code)}</textarea><button class="btn sec" data-act="copycode" style="min-height:36px">Copiar código</button>`:''}
  <details style="margin:8px 0"><summary>Pegar respuestas o código de revisión</summary><textarea id="pasteans" style="margin-top:8px" placeholder="60 letras A-D en orden (1-60); - blanco, * doble. O pega un código MUE26:… descargado antes."></textarea><button class="btn" data-act="impans" style="margin-top:8px">Cargar</button></details>${msg.imp?`<div class="msg ${msg.imp[0]}">${esc(msg.imp[1])}</div>`:''}<div class="legend"><span>· en blanco</span><span>2× doble marca (0 pts)</span><span style="color:var(--bad)">? ilegible</span></div></div>
- ${grid(a,'ans')}<button class="btn full" data-act="step" data-i="2">Continuar: clave oficial</button></div>
+ ${grid(a,'ans')}<button class="btn full" data-act="step" data-i="2">Continuar: respuestas del Ministerio</button></div>
  </div>`}
 
-function offBanner(m){if(!OFF||!OFF[m])return '';return `<div class="msg ok">✓ Clave ${esc(OFF._estado)} del Ministerio ya cargada para el modelo ${m}${OFF._fecha?` (${esc(OFF._fecha)})`:''}. No tienes que introducir nada.${OFF._aviso?`<br>${esc(OFF._aviso)}`:''}</div>`}
+const estP=e=>/l$/i.test(e)?e+'es':e+'s';
+function offBanner(m){if(!OFF||!OFF[m])return '';return `<div class="msg ok">✓ Respuestas ${esc(estP(OFF._estado))} del Ministerio ya cargadas para el modelo ${m}${OFF._fecha?` (${esc(OFF._fecha)})`:''}. No tienes que introducir nada.${OFF._aviso?`<br>${esc(OFF._aviso)}`:''}</div>`}
 function viewKey(){
  const m=cur(),K=S.keys[m],n=keyCount(K.key);
- if(OFF&&OFF[m])return `<div class="card"><h2>Clave oficial · modelo ${m}</h2>
+ if(OFF&&OFF[m])return `<div class="card"><h2>Respuestas del Ministerio · modelo ${m}</h2>
  <div class="models" style="margin-bottom:10px">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}" style="min-height:48px;font-size:20px">${x}<small>${OFF[x]?'oficial':keyCount(S.keys[x].key)+'/60'}</small></button>`).join('')}</div>
  ${offBanner(m)}${K.anul?`<div class="msg info">Preguntas anuladas: ${esc(K.anul)}</div>`:''}</div>
  ${grid(K.key,'off')}
  <button class="btn full" data-act="step" data-i="3">Ver nota estimada</button>`;
- return `<div class="card"><h2>Clave oficial · modelo ${m}</h2>
+ return `<div class="card"><h2>Respuestas del Ministerio · modelo ${m}</h2>
  <div class="models" style="margin-bottom:10px">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}" style="min-height:48px;font-size:20px">${x}<small>${keyCount(S.keys[x].key)}/60</small></button>`).join('')}</div>
  <p class="mut">Cuando el Ministerio publique las plantillas (previsto el lunes 14-12), pega aquí las respuestas del modelo ${m} o sube una captura. Acepta «1A 2C 3B…», una lista por líneas o 60 letras seguidas (Caso 1, 2, 3 y reserva en orden).</p>
  <textarea id="paste" placeholder="Ej.: 1 A&#10;2 C&#10;3 B …"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn" data-act="import">Importar texto</button><label class="btn sec">🖼 Leer de imagen<input id="keyfile" type="file" accept="image/*" multiple hidden></label></div>
  ${msg.key?`<div class="msg ${msg.key[0]}">${esc(msg.key[1])}</div>`:''}
- <div class="msg ${n===60?'ok':n?'warn':'info'}">Clave cargada: ${n}/60 respuestas.</div></div>
+ <div class="msg ${n===60?'ok':n?'warn':'info'}">Respuestas del Ministerio cargadas: ${n}/60.</div></div>
  ${grid(K.key,'key')}
  <div class="card"><h3>Preguntas anuladas (opcional)</h3>
  <p class="mut">Números de pregunta (1-45) separados por comas: <code>7, 18</code>. Se sustituyen por las de reserva 46, 47… en orden (orden del modelo A). Para fijar una concreta: <code>7=50</code>.</p>
@@ -187,22 +188,22 @@ function viewResult(){
  const m=cur(),r=compute(m),c=count(S.sheets[m].ans);
  if(!c.ans&&!c.dbl)return `<div class="card"><h2>Falta la hoja del modelo ${m}</h2><p>Sube la foto o introduce las respuestas.</p><button class="btn" data-act="step" data-i="0">Ir a la hoja</button></div>`;
  const none=keyCount(S.keys[m].key)===0;
- if(none)return `<div class="card"><h2>Falta la clave del modelo ${m}</h2><p>Sin las respuestas oficiales no se puede calcular la nota.</p><button class="btn" data-act="step" data-i="2">Cargar clave</button></div>`;
+ if(none)return `<div class="card"><h2>Faltan las respuestas del Ministerio del modelo ${m}</h2><p>Sin las respuestas oficiales no se puede calcular la nota.</p><button class="btn" data-act="step" data-i="2">Cargar respuestas del Ministerio</button></div>`;
  const st=r.missing?['warn','Clave incompleta']:r.pass?['ok','APTO (estimado)']:['bad','NO APTO (estimado)'];
  const gm=r.total-20;
  return `<div class="card"><div class="mut">Modelo ${m}</div><div class="big">${fmt(r.total)} <span class="mut" style="font-size:18px;font-weight:500">/ 45</span></div>
  <p><span class="chip ${st[0]}">${st[1]}</span></p>
  <div class="bar"><span class="${r.total>=20?'ok':'bad'}" style="width:${Math.min(100,r.total/45*100)}%"></span><em style="left:${20/45*100}%"></em></div>
  <div class="mut">Mínimo global: 20 puntos · ${gm>=0?`te sobran ${fmt(gm)}`:`te faltan ${fmt(-gm)}`}</div>
- ${OFF&&OFF[m]?`<div class="mut" style="margin-top:6px">Corregido con la clave ${esc(OFF._estado)} del Ministerio${OFF._fecha?` (${esc(OFF._fecha)})`:''}.</div>`:''}
- ${r.missing?`<div class="msg warn">Faltan ${r.missing} respuestas de la clave: esas preguntas no puntúan todavía.</div>`:''}
+ ${OFF&&OFF[m]?`<div class="mut" style="margin-top:6px">Corregido con las respuestas ${esc(estP(OFF._estado))} del Ministerio${OFF._fecha?` (${esc(OFF._fecha)})`:''}.</div>`:''}
+ ${r.missing?`<div class="msg warn">Faltan ${r.missing} respuestas del Ministerio: esas preguntas no puntúan todavía.</div>`:''}
  ${r.unk?`<div class="msg err">${r.unk} casilla(s) dudosa(s) cuentan como en blanco. Revísalas en el paso 2.</div>`:''}
  ${r.an.length?`<div class="msg info">Anuladas aplicadas: ${r.an.length}, sustituidas por preguntas de reserva.</div>`:''}</div>
  ${r.per.map((p,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">${CN[i]}</h3><span><b>${fmt(p.tot)}</b> / 15 <span class="tag ${p.tot>=5?'ok':'bad'}">${p.tot>=5?'≥5':'<5'}</span></span></div>
  <div class="bar"><span class="${p.tot>=5?'ok':'bad'}" style="width:${p.tot/15*100}%"></span><em style="left:${5/15*100}%"></em></div>
  <div class="stats"><span><b>${p.ok}</b> aciertos</span><span><b>${p.ko}</b> fallos</span><span><b>${p.bl}</b> blancos</span></div>
- ${p.fails.length?`<details style="margin-top:8px"><summary>Ver ${p.fails.length} sin acierto</summary>${p.fails.map(f=>`<div class="fail"><span>${f.lab}</span><span>${f.t==='bad'?`marcaste <span class="tag bad">${f.a}</span>`:`<span class="mut">${f.a==='*'?'doble marca':f.a==='?'?'ilegible':'en blanco'}</span>`} · clave <span class="tag ok">${f.k}</span></span></div>`).join('')}</details>`:''}</div>`).join('')}
- <div class="card mut" style="font-size:13px"><b>Qué es y qué no es</b><p>Cálculo con la clave que has cargado. La clave provisional puede cambiar tras las impugnaciones (3 días hábiles) y el tribunal puede anular preguntas. Una puntuación negativa en un caso cuenta como 0. Si tus respuestas son ilegibles o dobles el Ministerio las puntúa como 0; aquí también.</p></div>`}
+ ${p.fails.length?`<details style="margin-top:8px"><summary>Ver ${p.fails.length} sin acierto</summary>${p.fails.map(f=>`<div class="fail"><span>${f.lab}</span><span>${f.t==='bad'?`marcaste <span class="tag bad">${f.a}</span>`:`<span class="mut">${f.a==='*'?'doble marca':f.a==='?'?'ilegible':'en blanco'}</span>`} · Ministerio <span class="tag ok">${f.k}</span></span></div>`).join('')}</details>`:''}</div>`).join('')}
+ <div class="card mut" style="font-size:13px"><b>Qué es y qué no es</b><p>Cálculo con las respuestas del Ministerio que has cargado. Si son provisionales, pueden cambiar tras las impugnaciones (3 días hábiles) y el tribunal puede anular preguntas. Una puntuación negativa en un caso cuenta como 0. Si tus respuestas son ilegibles o dobles el Ministerio las puntúa como 0; aquí también.</p></div>`}
 
 function setVH(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px');const n=document.querySelector('nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 addEventListener('resize',setVH);
@@ -249,7 +250,7 @@ const P_KEY=m=>`La imagen contiene la plantilla de respuestas correctas del exam
 
 async function readSheet(){const m=cur();if(!photos[m])return;busy=true;msg.read=['info','Leyendo la hoja… puede tardar unos segundos.'];render();
  try{const o=parseJSON(await ask(P_SHEET,[photos[m].blob],'sheet',m));S.sheets[m].ans=normRows(o.casos);S.warn=null;msg.model=null;
-  if(o.modelo&&MODELS.includes(o.modelo)&&o.modelo!==m)msg.model=`La hoja parece marcada como modelo ${o.modelo}, pero has elegido el ${m}. Comprueba que usas la clave correcta.`;
+  if(o.modelo&&MODELS.includes(o.modelo)&&o.modelo!==m)msg.model=`La hoja parece marcada como modelo ${o.modelo}, pero has elegido el ${m}. Comprueba que usas las respuestas del modelo correcto.`;
   const c=count(S.sheets[m].ans);msg.read=['ok',`Leído: ${c.ans} marcadas, ${c.blank} en blanco, ${c.dbl} dobles, ${c.unk} dudosas.`];save();busy=false;go(1)}
  catch(e){busy=false;msg.read=['err',errTxt(e)];render()}}
 
