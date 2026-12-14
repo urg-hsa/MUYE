@@ -96,11 +96,11 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-s
 </footer>
 <script>
 /* Dirección del Worker de Cloudflare (lectura con Gemini fuera de Claude). Ej.: 'https://mue-lector.TU-SUBDOMINIO.workers.dev' */
-const WORKER_URL='https://mue-lector.urg-test.workers.dev/';
+const WORKER_URL='https://mue-lector.infanteeric03.workers.dev/';
 const LET=['A','B','C','D'],CN=['Caso 1','Caso 2','Caso 3','Reserva'],MODELS=['A','B','C'];
 const blank=()=>[0,1,2,3].map(()=>Array(15).fill('-'));
 const fresh=()=>({step:0,model:null,sheets:{A:{ans:blank()},B:{ans:blank()},C:{ans:blank()}},keys:{A:{key:blank(),anul:''},B:{key:blank(),anul:''},C:{key:blank(),anul:''}}});
-let S=fresh(),photos={},msg={},busy=false,zoom=false;
+let S=fresh(),photos={},msg={},busy=false,zoom=false,OFF=null;
 try{const t=localStorage.getItem('mue26');if(t){const o=JSON.parse(t);if(o&&o.sheets&&o.keys)S=Object.assign(fresh(),o)}}catch(e){}
 const save=()=>{try{localStorage.setItem('mue26',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,7 +111,7 @@ const count=a=>{let r={ans:0,blank:0,dbl:0,unk:0};a.forEach(b=>b.forEach(v=>{if(
 const keyCount=k=>k.flat().filter(v=>LET.includes(v)).length;
 
 function nav(){const L=['1 Hoja','2 Revisar','3 Clave','4 Nota'];$('#nav').innerHTML=L.map((t,i)=>`<button data-act="step" data-i="${i}" class="${S.step===i?'on':''}">${t}</button>`).join('')}
-function grid(rows,kind){return rows.map((r,c)=>`<div class="card" style="padding:12px"><h3>${CN[c]} <span class="mut">(${c*15+1}-${c*15+15}${c===3?', solo sustituye anuladas':''})</span></h3><div class="g">${r.map((v,q)=>`<button class="cell v-${v==='-'?'-b':v}" data-act="cyc" data-k="${kind}" data-c="${c}" data-q="${q}"><i>${c*15+q+1}</i><b>${show(v)}</b></button>`).join('')}</div></div>`).join('')}
+function grid(rows,kind){return rows.map((r,c)=>`<div class="card" style="padding:12px"><h3>${CN[c]} <span class="mut">(${c*15+1}-${c*15+15}${c===3?', solo sustituye anuladas':''})</span></h3><div class="g">${r.map((v,q)=>`<button class="cell v-${v==='-'?'-b':v}" ${kind==='off'?'disabled':`data-act="cyc" data-k="${kind}"`} data-c="${c}" data-q="${q}"><i>${c*15+q+1}</i><b>${show(v)}</b></button>`).join('')}</div></div>`).join('')}
 
 function viewSheet(){
  const m=S.model,has=m&&photos[m];
@@ -120,7 +120,7 @@ function viewSheet(){
  <label class="btn full" style="${m?'':'opacity:.45;pointer-events:none'}">📷 Hacer o subir foto<input id="file" type="file" accept="image/*" hidden></label>
  ${has?`<img class="thumb" src="${photos[m].url}" alt="Resguardo">`:''}
  <div class="row" style="margin-top:10px"><button class="btn full" data-act="read" ${(!has||busy)?'disabled':''}>${busy?'Leyendo casillas…':'Leer casillas'}</button></div>
- ${msg.read?`<div class="msg ${msg.read[0]}">${esc(msg.read[1])}</div>`:''}
+ ${msg.read?`<div class="msg ${msg.read[0]}">${esc(msg.read[1])}</div>`:''}${OFF&&m&&OFF[m]?`<p class="mut">✓ La clave oficial del modelo ${m} ya está cargada: solo necesitas tu hoja.</p>`:''}
  <p class="mut" style="margin-top:12px">¿Sin foto o falla la lectura? <a href="#" data-act="manual">Introducir respuestas a mano</a>.</p></div>`}
 
 function viewReview(){
@@ -140,8 +140,14 @@ function viewReview(){
  ${grid(a,'ans')}<button class="btn full" data-act="step" data-i="2">Continuar: clave oficial</button></div>
  </div>`}
 
+function offBanner(m){if(!OFF||!OFF[m])return '';return `<div class="msg ok">✓ Clave ${esc(OFF._estado)} del Ministerio ya cargada para el modelo ${m}${OFF._fecha?` (${esc(OFF._fecha)})`:''}. No tienes que introducir nada.${OFF._aviso?`<br>${esc(OFF._aviso)}`:''}</div>`}
 function viewKey(){
  const m=cur(),K=S.keys[m],n=keyCount(K.key);
+ if(OFF&&OFF[m])return `<div class="card"><h2>Clave oficial · modelo ${m}</h2>
+ <div class="models" style="margin-bottom:10px">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}" style="min-height:48px;font-size:20px">${x}<small>${OFF[x]?'oficial':keyCount(S.keys[x].key)+'/60'}</small></button>`).join('')}</div>
+ ${offBanner(m)}${K.anul?`<div class="msg info">Preguntas anuladas: ${esc(K.anul)}</div>`:''}</div>
+ ${grid(K.key,'off')}
+ <button class="btn full" data-act="step" data-i="3">Ver nota estimada</button>`;
  return `<div class="card"><h2>Clave oficial · modelo ${m}</h2>
  <div class="models" style="margin-bottom:10px">${MODELS.map(x=>`<button data-act="model" data-m="${x}" class="${m===x?'on':''}" style="min-height:48px;font-size:20px">${x}<small>${keyCount(S.keys[x].key)}/60</small></button>`).join('')}</div>
  <p class="mut">Cuando el Ministerio publique las plantillas (previsto el lunes 14-12), pega aquí las respuestas del modelo ${m} o sube una captura. Acepta «1A 2C 3B…», una lista por líneas o 60 letras seguidas (Caso 1, 2, 3 y reserva en orden).</p>
@@ -188,6 +194,7 @@ function viewResult(){
  <p><span class="chip ${st[0]}">${st[1]}</span></p>
  <div class="bar"><span class="${r.total>=20?'ok':'bad'}" style="width:${Math.min(100,r.total/45*100)}%"></span><em style="left:${20/45*100}%"></em></div>
  <div class="mut">Mínimo global: 20 puntos · ${gm>=0?`te sobran ${fmt(gm)}`:`te faltan ${fmt(-gm)}`}</div>
+ ${OFF&&OFF[m]?`<div class="mut" style="margin-top:6px">Corregido con la clave ${esc(OFF._estado)} del Ministerio${OFF._fecha?` (${esc(OFF._fecha)})`:''}.</div>`:''}
  ${r.missing?`<div class="msg warn">Faltan ${r.missing} respuestas de la clave: esas preguntas no puntúan todavía.</div>`:''}
  ${r.unk?`<div class="msg err">${r.unk} casilla(s) dudosa(s) cuentan como en blanco. Revísalas en el paso 2.</div>`:''}
  ${r.an.length?`<div class="msg info">Anuladas aplicadas: ${r.an.length}, sustituidas por preguntas de reserva.</div>`:''}</div>
@@ -291,6 +298,12 @@ if(typeof claude==='undefined'&&'serviceWorker' in navigator&&(location.protocol
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const w=$('#instwrap');if(w)w.hidden=false});
 addEventListener('appinstalled',()=>{deferredInstall=null;const w=$('#instwrap');if(w)w.hidden=true});
 try{const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){const i=$('#iosinst');if(i)i.hidden=false}}catch(e){}
+/* Claves oficiales compartidas: claves.json junto a esta página. Quien la abra solo tiene que cargar su hoja. */
+async function loadOfficial(){try{const r=await fetch('claves.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();const o={_estado:String(j.estado||'oficial'),_fecha:String(j.fecha||''),_aviso:String(j.aviso||'')};let any=false;
+ for(const m of MODELS){const d=j.modelos&&j.modelos[m];if(!d)continue;const v=String(d.respuestas||'').toUpperCase().replace(/[^A-D\-]/g,'');if(v.length!==45&&v.length!==60)continue;
+  const k=blank();Array.from(v).forEach((ch,i)=>{k[Math.floor(i/15)][i%15]=ch});S.keys[m].key=k;S.keys[m].anul=String(d.anuladas||'');o[m]=true;any=true}
+ if(any){OFF=o;render()}}catch(e){}}
+loadOfficial();
 render();
 </script>
 </body>

@@ -1,0 +1,10 @@
+{
+  "estado": "provisional",
+  "fecha": "",
+  "aviso": "",
+  "modelos": {
+    "A": { "respuestas": "", "anuladas": "" },
+    "B": { "respuestas": "", "anuladas": "" },
+    "C": { "respuestas": "", "anuladas": "" }
+  }
+}
